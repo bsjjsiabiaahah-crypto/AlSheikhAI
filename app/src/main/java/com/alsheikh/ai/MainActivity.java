@@ -10,11 +10,25 @@ import android.widget.*;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.content.SharedPreferences;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.rewarded.RewardedAd;
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.gms.ads.OnUserEarnedRewardListener;
 
 public class MainActivity extends Activity {
 
     TextView status;
     VideoView video;
+    TextView pointsLabel, adButton;
+    RewardedAd rewardedAd;
+    SharedPreferences wallet;
+    int points = 0;
+    final String REWARDED_ID = "ca-app-pub-3940256099942544/5224354917";
 
     final int GOLD = 0xFFFFD36A;
     final int DARK = 0xFF0B0B0F;
@@ -77,9 +91,94 @@ public class MainActivity extends Activity {
         parent.addView(gap, new LinearLayout.LayoutParams(-1, dp(height)));
     }
 
+
+    LinearLayout walletCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+        card.setBackground(shape(PANEL, GOLD, 20));
+
+        card.addView(text("👑 محفظة الشيخ AI", 21, GOLD, true));
+
+        pointsLabel = text("رصيدك: " + points + " نقطة", 23, Color.WHITE, true);
+        card.addView(pointsLabel);
+
+        addGap(card, 10);
+
+        adButton = text("🎁 مشاهدة إعلان تجريبي +5 نقاط", 16, DARK, true);
+        adButton.setPadding(dp(12), dp(14), dp(12), dp(14));
+        adButton.setBackground(shape(GOLD, 0, 30));
+        adButton.setOnClickListener(v -> showRewardedAd());
+        card.addView(adButton);
+
+        addGap(card, 6);
+        card.addView(text("النقاط تجريبية ومحفوظة على هذا الجهاز", 11, 0xFFB7A98C, false));
+        return card;
+    }
+
+    void updatePoints() {
+        pointsLabel.setText("رصيدك: " + points + " نقطة");
+        wallet.edit().putInt("points", points).apply();
+    }
+
+    void loadRewardedAd() {
+        adButton.setText("جارٍ تحميل الإعلان...");
+        adButton.setEnabled(false);
+
+        RewardedAd.load(this, REWARDED_ID,
+            new AdRequest.Builder().build(),
+            new RewardedAdLoadCallback() {
+                @Override
+                public void onAdLoaded(RewardedAd ad) {
+                    rewardedAd = ad;
+                    adButton.setText("🎁 مشاهدة إعلان تجريبي +5 نقاط");
+                    adButton.setEnabled(true);
+                }
+
+                @Override
+                public void onAdFailedToLoad(LoadAdError error) {
+                    rewardedAd = null;
+                    adButton.setText("تعذر تحميل الإعلان - حاول لاحقاً");
+                    adButton.setEnabled(true);
+                }
+            });
+    }
+
+    void showRewardedAd() {
+        if (rewardedAd == null) {
+            loadRewardedAd();
+            Toast.makeText(this, "الإعلان غير جاهز، انتظر قليلاً", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        adButton.setEnabled(false);
+        rewardedAd.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override
+            public void onAdDismissedFullScreenContent() {
+                rewardedAd = null;
+                loadRewardedAd();
+            }
+
+            @Override
+            public void onAdFailedToShowFullScreenContent(AdError error) {
+                rewardedAd = null;
+                loadRewardedAd();
+            }
+        });
+
+        rewardedAd.show(this, rewardItem -> {
+            points += 5;
+            updatePoints();
+            Toast.makeText(this, "مبروك! حصلت على 5 نقاط", Toast.LENGTH_LONG).show();
+        });
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        wallet = getSharedPreferences("AlSheikhWallet", MODE_PRIVATE);
+        points = wallet.getInt("points", 0);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -163,6 +262,9 @@ public class MainActivity extends Activity {
 
         root.addView(hero);
 
+        addGap(root, 18);
+        root.addView(walletCard());
+
         addGap(root, 25);
         root.addView(text("استكشف المميزات", 21, GOLD, true));
         addGap(root, 12);
@@ -244,6 +346,8 @@ public class MainActivity extends Activity {
         root.addView(footer);
 
         setContentView(scroll);
+        updatePoints();
+        MobileAds.initialize(this, initializationStatus -> loadRewardedAd());
     }
 
     @Override
