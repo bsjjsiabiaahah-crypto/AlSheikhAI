@@ -4,7 +4,8 @@
 
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="AlSheikh AI"
+        android:label="الشيخ Ai"
+        android:icon="@mipmap/ic_launcher"
         android:allowBackup="false">
 
         <meta-data
