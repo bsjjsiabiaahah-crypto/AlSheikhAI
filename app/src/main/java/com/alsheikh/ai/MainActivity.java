@@ -354,10 +354,7 @@ root.addView(chatButton);
         MobileAds.initialize(this, initializationStatus -> loadRewardedAd());
     }
 
-    @Override
-    protected void onActivityResult(
-        int requestCode, int resultCode, Intent data) {
-void openChat() {
+    void openChat() {
     LinearLayout chat = new LinearLayout(this);
     chat.setOrientation(LinearLayout.VERTICAL);
     chat.setPadding(dp(16), dp(20), dp(16), dp(16));
@@ -393,7 +390,11 @@ void openChat() {
     });
 
     setContentView(chat);
-}0
+}
+
+    @Override
+    protected void onActivityResult(
+        int requestCode, int resultCode, Intent data) {
 
         super.onActivityResult(requestCode, resultCode, data);
 
