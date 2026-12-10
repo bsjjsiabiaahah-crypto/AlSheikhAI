@@ -261,7 +261,11 @@ public class MainActivity extends Activity {
         hero.addView(newProject);
 
         root.addView(hero);
-
+TextView chatButton = text("💬 الشيخ AI", 20, DARK, true);
+chatButton.setPadding(dp(15), dp(15), dp(15), dp(15));
+chatButton.setBackground(shape(GOLD, 0, 30));
+chatButton.setOnClickListener(v -> openChat());
+root.addView(chatButton);
         addGap(root, 18);
         root.addView(walletCard());
 
@@ -353,6 +357,43 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(
         int requestCode, int resultCode, Intent data) {
+void openChat() {
+    LinearLayout chat = new LinearLayout(this);
+    chat.setOrientation(LinearLayout.VERTICAL);
+    chat.setPadding(dp(16), dp(20), dp(16), dp(16));
+    chat.setBackgroundColor(DARK);
+
+    TextView title = text("💬 الشيخ AI", 25, GOLD, true);
+    chat.addView(title);
+
+    TextView welcome = text(
+        "أهلاً بك في محادثة الشيخ AI",
+        18, Color.WHITE, true
+    );
+    chat.addView(welcome);
+
+    EditText input = new EditText(this);
+    input.setHint("اكتب رسالتك هنا...");
+    input.setTextColor(Color.WHITE);
+    input.setHintTextColor(0xFFAAAAAA);
+    chat.addView(input);
+
+    TextView send = text("إرسال ➤", 18, DARK, true);
+    send.setPadding(dp(12), dp(14), dp(12), dp(14));
+    send.setBackground(shape(GOLD, 0, 25));
+    chat.addView(send);
+
+    send.setOnClickListener(v -> {
+        String message = input.getText().toString().trim();
+        if (!message.isEmpty()) {
+            Toast.makeText(this,
+                "تم إرسال الرسالة",
+                Toast.LENGTH_SHORT).show();
+        }
+    });
+
+    setContentView(chat);
+}0
 
         super.onActivityResult(requestCode, resultCode, data);
 
